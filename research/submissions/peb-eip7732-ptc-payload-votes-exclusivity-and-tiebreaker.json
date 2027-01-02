@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-7732 PTC payload-vote mutual exclusivity, unverified-payload safety override, and tiebreaker order",
+  "claim": "In pinned EthLib.Consensus.ForkChoice.PayloadVotes: (1) ptcMajority at ptcThreshold cannot hold simultaneously for both true and false; (2) neither payloadTimeliness nor payloadDataAvailability can simultaneously accept both true and false (including when unverified); (3) in a previous-slot payload decision, getPayloadStatusTiebreaker returns 1 for empty, 2 for a full node that extends, and 0 otherwise; and (4) an unverified previous-slot payload is never extended by shouldExtendPayload.",
+  "novelty": "First machine-checked mutual-exclusivity, unverified-payload safety override, and strict tiebreaker ordering proof across the zero-hit EIP-7732 fork-choice module EthLib.Consensus.ForkChoice.PayloadVotes.",
+  "prior_art": [
+    {
+      "reference": "EthLib Consensus/ForkChoice/PayloadVotes.lean",
+      "relationship": "Defines PTC fork-choice helpers without mutual-exclusivity or tiebreaker proofs."
+    },
+    {
+      "reference": "pq-evm-blueprints PR #7070",
+      "relationship": "Studies Gloas-to-Heze bid skipping; disjoint declarations."
+    },
+    {
+      "reference": "pq-evm-blueprints PR #7069",
+      "relationship": "Studies EIP-8141 FrameTxState; disjoint module."
+    }
+  ],
+  "research_direction": "Safety and determinism invariants for EIP-7732 payload timeliness committee fork-choice decisions in EthLib.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://eips.ethereum.org/EIPS/eip-7732#fork-choice-changes",
+        "title": "EIP-7732 Enshrined Proposer-Builder Separation — Fork Choice Changes",
+        "authors": [
+          "Ethereum Foundation"
+        ],
+        "relationship": "Specifies PTC majority threshold floor(PTC_SIZE/2), payload timeliness/availability voting, and the tiebreaker 0/1/2.",
+        "priority_evidence": "Pinned EthLib commit ffee2219818f."
+      }
+    ],
+    "discovery_basis": "Zero-hit audit of prebuilt EthLib.Consensus.ForkChoice.PayloadVotes showing ptcThreshold, ptcMajority, payloadTimeliness, payloadDataAvailability, shouldExtendPayload, and getPayloadStatusTiebreaker have zero credited or open PR hits."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/peb-eip7732-ptc-payload-votes-exclusivity-and-tiebreaker.json",
+    "reproduce": "open-agent check research/submissions/peb-eip7732-ptc-payload-votes-exclusivity-and-tiebreaker.json --lean"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x795756554a2D15a8FF4D414160b192462C4453a0",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proofs of Option-Bool counting exclusivity, Store-level timeliness/availability conflict impossibility, unverified extension suppression, and exact previous-slot tiebreaker characterization in Lean 4.36.0."
+  },
+  "limitations": "Characterizes voting exclusivity, unverified safety override, and tiebreaker values; does not prove probabilistic PTC liveness."
+}
